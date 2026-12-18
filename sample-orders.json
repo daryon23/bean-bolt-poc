@@ -1,6 +1,14 @@
 [
-  { "id": 1, "message": "Hi, I'd like 2 bags of the Ethiopia Yirgacheffe 250g and one Bolt House Espresso 500g please." },
-  { "id": 2, "message": "Please send 1kg of Colombia Huila, whole bean. Thanks!" },
-  { "id": 3, "message": "Can I get three of the decaf 250g bags and one Sumatra? Ground for French press if possible." },
-  { "id": 4, "message": "Order for the office: 2 x BB-ESP-500 and 1 x BB-COL-1K." }
+  { "id": "S1", "customer": "Café Lior", "channel": "whatsapp", "received_at": "2026-12-06T09:12",
+    "message": "Hi Dana, for Tuesday please: 6 kg house espresso and 2 kg Colombia. Thanks!" },
+  { "id": "S2", "customer": "Office Hub", "channel": "email", "received_at": "2026-12-06T10:05",
+    "message": "Same as usual but double the Ethiopian this week." },
+  { "id": "S3", "customer": "Nook Bakery", "channel": "whatsapp", "received_at": "2026-12-06T11:40",
+    "message": "Can we get 4 bags of the Kenyan you had last month + 3 espresso" },
+  { "id": "S4", "customer": "Café Lior", "channel": "whatsapp", "received_at": "2026-12-06T12:20",
+    "message": "add 1 decaf to tuesday's order pls" },
+  { "id": "S5", "customer": "Studio Brew", "channel": "email", "received_at": "2026-12-06T13:15",
+    "message": "We need 10 x 250g Yirgacheffe and 5 x 1kg Brazil, delivery Friday." },
+  { "id": "S6", "customer": "Green Desk", "channel": "whatsapp", "received_at": "2026-12-06T16:30",
+    "message": "the usual, as early as you can" }
 ]

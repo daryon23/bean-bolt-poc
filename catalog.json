@@ -1,9 +1,10 @@
 [
-  { "sku": "BB-ETH-250", "name": "Ethiopia Yirgacheffe", "roast": "Light", "bagSize": "250 g", "price": 14.50 },
-  { "sku": "BB-ETH-1K", "name": "Ethiopia Yirgacheffe", "roast": "Light", "bagSize": "1 kg", "price": 48.00 },
-  { "sku": "BB-COL-250", "name": "Colombia Huila", "roast": "Medium", "bagSize": "250 g", "price": 12.90 },
-  { "sku": "BB-COL-1K", "name": "Colombia Huila", "roast": "Medium", "bagSize": "1 kg", "price": 42.00 },
-  { "sku": "BB-SUM-250", "name": "Sumatra Mandheling", "roast": "Dark", "bagSize": "250 g", "price": 13.50 },
-  { "sku": "BB-ESP-500", "name": "Bolt House Espresso", "roast": "Medium-Dark", "bagSize": "500 g", "price": 22.00 },
-  { "sku": "BB-DEC-250", "name": "Swiss Water Decaf", "roast": "Medium", "bagSize": "250 g", "price": 13.90 }
+  { "sku": "ETH-YIR-1K", "name": "Ethiopia Yirgacheffe", "roast": "light", "bag": "1 kg", "price": 120 },
+  { "sku": "ETH-YIR-250", "name": "Ethiopia Yirgacheffe", "roast": "light", "bag": "250 g", "price": 36 },
+  { "sku": "COL-HUI-1K", "name": "Colombia Huila", "roast": "medium", "bag": "1 kg", "price": 105 },
+  { "sku": "GUA-ANT-1K", "name": "Guatemala Antigua", "roast": "medium", "bag": "1 kg", "price": 115 },
+  { "sku": "BRA-CER-1K", "name": "Brazil Cerrado", "roast": "medium-dark", "bag": "1 kg", "price": 90 },
+  { "sku": "HOUSE-ESP-1K", "name": "House Espresso blend", "roast": "dark", "bag": "1 kg", "price": 95 },
+  { "sku": "HOUSE-ESP-250", "name": "House Espresso blend", "roast": "dark", "bag": "250 g", "price": 28 },
+  { "sku": "DECAF-COL-1K", "name": "Decaf Colombia", "roast": "medium", "bag": "1 kg", "price": 110 }
 ]

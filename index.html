@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bean Bolt – Orders</title>
+<title>Bean &amp; Bolt – Order intake</title>
 <style>
   :root { --fg:#2b211b; --muted:#7a6a5f; --line:#e6ddd5; --bg:#faf7f4; --accent:#7b4a2a; }
   * { box-sizing: border-box; }
@@ -11,31 +11,32 @@
   main { max-width: 860px; margin: 0 auto; padding: 32px 20px 64px; }
   h1 { margin:0 0 4px; font-size: 26px; }
   h2 { margin: 36px 0 12px; font-size: 18px; }
-  .sub { color: var(--muted); margin:0; }
-  table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .sub { color: var(--muted); margin:0 0 10px; }
+  table { width:100%; border-collapse: collapse; background:#fff; border:1px solid var(--line); }
   th, td { padding: 9px 12px; text-align:left; border-bottom:1px solid var(--line); }
   th { background:#f3ece6; font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.03em; }
   tr:last-child td { border-bottom:0; }
-  td.num, th.num { text-align:right; font-variant-numeric: tabular-nums; }
-  td.sku { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; }
+  .num { text-align:right; font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, Menlo, Consolas, monospace; font-size:13px; }
+  td.roast { text-transform: capitalize; }
   form { background:#fff; border:1px solid var(--line); border-radius:8px; padding:16px; display:grid; gap:12px; }
   label { display:grid; gap:4px; font-weight:600; font-size:14px; }
-  input, textarea { font:inherit; padding:8px 10px; border:1px solid #cfc3b8; border-radius:6px; width:100%; }
+  input, textarea { font:inherit; font-weight:400; padding:8px 10px; border:1px solid #cfc3b8; border-radius:6px; width:100%; }
   textarea { min-height: 180px; resize: vertical; }
-  button { justify-self:start; font:inherit; font-weight:600; padding:8px 18px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
-  button:hover { filter: brightness(1.1); }
+  .submit { justify-self:start; font:inherit; font-weight:600; padding:8px 18px; border:0; border-radius:6px; background:var(--accent); color:#fff; cursor:pointer; }
+  .submit:hover { filter: brightness(1.1); }
   .status { margin:0; padding:10px 12px; border-radius:6px; background:#eef4ff; color:#1d3d7a; }
-  .status[hidden] { display:none; }
   .error { color:#a12; }
   ul.samples { list-style:none; padding:0; margin:0; display:grid; gap:8px; }
-  ul.samples button { width:100%; text-align:left; background:#fff; color:var(--fg); font-weight:400; border:1px solid var(--line); padding:10px 12px; }
-  ul.samples button:hover { border-color: var(--accent); filter:none; }
+  .sample { display:block; width:100%; text-align:left; font:inherit; color:var(--fg); background:#fff; border:1px solid var(--line); border-radius:6px; padding:10px 12px; cursor:pointer; }
+  .sample:hover, .sample:focus-visible { border-color: var(--accent); }
+  .meta { display:block; font-size:12px; color:var(--muted); margin-bottom:2px; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Bean Bolt</h1>
-  <p class="sub">Coffee catalog and order intake</p>
+  <h1>Bean &amp; Bolt Roasters</h1>
+  <p class="sub">Wholesale order intake</p>
 
   <h2>Catalog</h2>
   <div id="catalog"><p class="sub">Loading catalog…</p></div>
@@ -43,24 +44,23 @@
   <h2>Place an order</h2>
   <form id="order-form">
     <label>Customer name
-      <input id="customer" name="customer" type="text" autocomplete="name" required>
+      <input id="customer" name="customer" type="text" required>
     </label>
     <label>Order message
-      <textarea id="message" name="message" placeholder="e.g. 2 bags of Ethiopia Yirgacheffe 250g…" required></textarea>
+      <textarea id="message" name="message" placeholder="Paste the customer's message here…" required></textarea>
     </label>
-    <button type="submit">Submit</button>
+    <button class="submit" type="submit">Submit</button>
     <p id="status" class="status" role="status" hidden></p>
   </form>
 
-  <h2>Sample order messages</h2>
-  <p class="sub">Click a sample to copy it into the order message box.</p>
-  <div id="samples"><p class="sub">Loading samples…</p></div>
+  <h2>Sample messages</h2>
+  <p class="sub">Click a message to copy it into the order form.</p>
+  <div id="samples"><p class="sub">Loading sample messages…</p></div>
 </main>
 
 <script>
-  // Accept a few common key spellings so the page works with either data layout.
-  const pick = (obj, ...keys) => { for (const k of keys) if (obj[k] != null) return obj[k]; return ''; };
-  const asList = (data, key) => Array.isArray(data) ? data : (data[key] || Object.values(data).find(Array.isArray) || []);
+  const ils = new Intl.NumberFormat('en-IL', { style: 'currency', currency: 'ILS', maximumFractionDigits: 2 });
+  const when = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 
   async function loadJson(url) {
     const res = await fetch(url, { cache: 'no-store' });
@@ -68,73 +68,70 @@
     return res.json();
   }
 
-  function formatPrice(p) {
-    const n = Number(p);
-    return Number.isFinite(n) ? n.toLocaleString(undefined, { style: 'currency', currency: 'USD' }) : String(p);
+  function showError(box, what, err) {
+    const p = document.createElement('p');
+    p.className = 'error';
+    p.textContent = `Could not load ${what} (${err.message}). Open this page through the local web server, not as a file.`;
+    box.replaceChildren(p);
+  }
+
+  function cell(text, className) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (className) td.className = className;
+    return td;
   }
 
   async function renderCatalog() {
     const box = document.getElementById('catalog');
     try {
-      const items = asList(await loadJson('catalog.json'), 'products');
+      const items = await loadJson('catalog.json');
       const table = document.createElement('table');
       table.innerHTML = '<thead><tr><th>SKU</th><th>Name</th><th>Roast</th><th>Bag size</th><th class="num">Price</th></tr></thead>';
-      const tbody = document.createElement('tbody');
+      const tbody = table.createTBody();
       for (const it of items) {
-        const tr = document.createElement('tr');
-        const cells = [
-          [pick(it, 'sku', 'SKU'), 'sku'],
-          [pick(it, 'name', 'Name'), ''],
-          [pick(it, 'roast', 'Roast'), ''],
-          [pick(it, 'bagSize', 'bag_size', 'size', 'Bag size'), ''],
-          [formatPrice(pick(it, 'price', 'Price')), 'num'],
-        ];
-        for (const [text, cls] of cells) {
-          const td = document.createElement('td');
-          td.textContent = text;
-          if (cls) td.className = cls;
-          tr.appendChild(td);
-        }
-        tbody.appendChild(tr);
+        const tr = tbody.insertRow();
+        tr.append(
+          cell(it.sku, 'mono'),
+          cell(it.name),
+          cell(it.roast, 'roast'),
+          cell(it.bag),
+          cell(ils.format(it.price), 'num'),
+        );
       }
-      table.appendChild(tbody);
       box.replaceChildren(table);
     } catch (err) {
-      box.innerHTML = '';
-      const p = document.createElement('p');
-      p.className = 'error';
-      p.textContent = `Could not load catalog (${err.message}). Open this page through a web server, not as a file.`;
-      box.appendChild(p);
+      showError(box, 'the catalog', err);
     }
   }
 
   async function renderSamples() {
     const box = document.getElementById('samples');
     try {
-      const orders = asList(await loadJson('sample-orders.json'), 'orders');
+      const samples = await loadJson('sample-orders.json');
       const ul = document.createElement('ul');
       ul.className = 'samples';
-      for (const o of orders) {
-        const text = typeof o === 'string' ? o : pick(o, 'message', 'text', 'body');
-        const li = document.createElement('li');
+      for (const s of samples) {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.textContent = text;
+        btn.className = 'sample';
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = `${s.id} · ${s.customer} · ${s.channel} · ${when.format(new Date(s.received_at))}`;
+        btn.append(meta, s.message);
         btn.addEventListener('click', () => {
+          document.getElementById('customer').value = s.customer;
           const ta = document.getElementById('message');
-          ta.value = text;
+          ta.value = s.message;
           ta.focus();
         });
-        li.appendChild(btn);
-        ul.appendChild(li);
+        const li = document.createElement('li');
+        li.append(btn);
+        ul.append(li);
       }
       box.replaceChildren(ul);
     } catch (err) {
-      box.innerHTML = '';
-      const p = document.createElement('p');
-      p.className = 'error';
-      p.textContent = `Could not load sample orders (${err.message}).`;
-      box.appendChild(p);
+      showError(box, 'the sample messages', err);
     }
   }
 
